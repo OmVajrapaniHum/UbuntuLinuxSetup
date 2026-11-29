@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+export DEBIAN_FRONTEND=noninteractive
+export KEY_URL="https://deb.tuxedocomputers.com/0x54840598.pub.asc"
+export KEY_GPG="/usr/share/keyrings/tuxedo-archive-keyring.gpg"
+export LEGACY_SOURCES_FILE="/etc/apt/sources.list.d/tuxedo-computers.sources"
+export SOURCES_FILE="/etc/apt/sources.list.d/tuxedo.sources"
+
+tmp_dir="$(mktemp -d)"
+export TMP_DIR="$tmp_dir"
+export KEY_ASC="$TMP_DIR/tuxedo.pub.asc"
+export SOURCES_TMP="$TMP_DIR/tuxedo.sources"
+export UPDATE_LOG="$TMP_DIR/apt-update.log"
