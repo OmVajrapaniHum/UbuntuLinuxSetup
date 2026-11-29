@@ -1,10 +1,12 @@
 #!/bin/sh
-set -e
+set -eu
 
-sudo apt -y update
+export DEBIAN_FRONTEND=noninteractive
+
+sudo apt-get -y update
 
 # C / C++ development toolchain, build systems, debuggers & analysis
-sudo apt install -y \
+sudo apt-get install -y --no-install-recommends \
     build-essential \
     gdb \
     clang \
@@ -18,26 +20,21 @@ sudo apt install -y \
     valgrind \
     strace
 
-# Python development tools, linters, formatters & testing (Ubuntu PEP 668 compliant)
-sudo apt install -y \
+# Python development tools, linters, formatters & testing
+sudo apt-get install -y --no-install-recommends \
     python3-full \
     python3-dev \
     python3-pip \
-    pipx \
     black \
     mypy \
     python3-pytest \
     python3-coverage
 
 # Shell scripting linters, formatters & testing
-sudo apt install -y \
+sudo apt-get install -y --no-install-recommends \
     shellcheck \
     shfmt \
     bats
-
-# Ensure ~/.local/bin is in PATH and install ruff via pipx
-pipx ensurepath
-pipx install ruff
 
 # Configure global C/C++ clang-format defaults (only if not already present)
 if [ ! -f "$HOME/.clang-format" ]; then
@@ -46,6 +43,8 @@ BasedOnStyle: LLVM
 IndentWidth: 4
 TabWidth: 4
 UseTab: Never
+AlignAfterOpenBracket: Align
+AlignOperands: Align
 ColumnLimit: 100
 EOF
 fi
@@ -60,14 +59,8 @@ set history filename ~/.gdb_history
 EOF
 fi
 
-# Configure global Ruff defaults to match Black line length (only if not already present)
-mkdir -p "$HOME/.config/ruff"
-if [ ! -f "$HOME/.config/ruff/ruff.toml" ]; then
-    cat <<'EOF' >"$HOME/.config/ruff/ruff.toml"
-line-length = 88
-target-version = "py312"
-
-[lint]
-select = ["E", "F", "I", "UP", "B"]
-EOF
-fi
+# Verify configuration files exist and are non-empty
+for cfg in "$HOME/.clang-format" "$HOME/.gdbinit"; do
+    test -s "$cfg"
+    ls -la "$cfg"
+done
