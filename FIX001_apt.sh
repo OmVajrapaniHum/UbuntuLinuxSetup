@@ -2,21 +2,40 @@
 set -eu
 
 export DEBIAN_FRONTEND=noninteractive
+APT_OPTS="-o DPkg::Lock::Timeout=60"
 
-for src in /etc/apt/sources.list /etc/apt/sources.list.d/*.list; do
-    [ -e "$src" ] || continue
-    sudo apt modernize-sources -y
-    break
-done
+has_legacy_sources() {
+    for src in /etc/apt/sources.list /etc/apt/sources.list.d/*.list; do
+        [ -e "$src" ] && return 0
+    done
+    return 1
+}
 
-sudo apt-get -y update
+conf_file="/etc/apt/apt.conf.d/99custom"
+tmp_file="$(mktemp)"
+trap 'rm -f "$tmp_file"' EXIT
 
-for src in /etc/apt/sources.list /etc/apt/sources.list.d/*.list; do
-    if [ -e "$src" ]; then
-        echo "Error: legacy source still present: $src" >&2
-        exit 1
-    fi
-done
+cat <<'EOF' >"$tmp_file"
+APT::Install-Recommends "false";
+APT::Install-Suggests "false";
+DPkg::Lock::Timeout "60";
+EOF
+
+sudo install -m 0644 -o root -g root "$tmp_file" "$conf_file"
+
+if has_legacy_sources; then
+    sudo apt-get $APT_OPTS modernize-sources -y
+fi
+
+if has_legacy_sources; then
+    for src in /etc/apt/sources.list /etc/apt/sources.list.d/*.list; do
+        [ -e "$src" ] && printf 'Error: legacy source still present: %s\n' "$src" >&2
+    done
+    exit 1
+fi
+
+sudo apt-get $APT_OPTS -y update
+sudo apt-get $APT_OPTS check
 
 for f in /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.bak /etc/apt/sources.list.d/*.list.bak; do
     [ -e "$f" ] && ls -ld "$f"
