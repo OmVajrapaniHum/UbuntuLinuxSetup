@@ -14,6 +14,7 @@ GRUB_TIMEOUT=0
 GRUB_TIMEOUT_STYLE=hidden
 GRUB_RECORDFAIL_TIMEOUT=5
 GRUB_DISABLE_OS_PROBER=true
+GRUB_CMDLINE_LINUX_DEFAULT="plymouth.enable=0 psmouse.proto=bare"
 EOF
 
 sudo install -v -d -m 0755 -o root -g root "$dropin_dir"
