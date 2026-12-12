@@ -1,37 +1,32 @@
 # UbuntuLinuxSetup
 
-POSIX-compliant, idempotent setup and configuration scripts for Ubuntu 26.04 (`resolute`), focused on minimal dependencies and reproducible system state.
+POSIX-compliant, idempotent setup and configuration scripts for Ubuntu 26.04 (`resolute`).
 
 ## Design Principles
 
-- **POSIX shell (`#!/bin/sh`) with `set -eu`:** Portable scripts that fail fast on unset variables or command errors.
-- **Minimal footprint:** Uses `apt-get` with `--no-install-recommends` and avoids unnecessary background bloat.
+- **POSIX shell (`#!/bin/sh`) with `set -eu`:** Portable scripts that fail fast on unset variables and non-zero exit codes.
+- **Minimal footprint:** Uses `apt-get` with `--no-install-recommends` / `APT::Install-Recommends "false"` and avoids unnecessary packages or services.
 - **Idempotency:** Safe to re-run without duplicating entries or breaking existing configuration files.
 
 ## Scripts
 
-### Fixes & System Tuning
+### System Configuration (`CFG001`–`CFG007`)
 
-- `FIX001_apt.sh`: Modernizes APT sources to DEB822 (`.sources`), configures `/etc/apt/apt.conf.d/99custom` (`APT::Install-Recommends "false"`, `APT::Install-Suggests "false"`, `DPkg::Lock::Timeout "60"`), and verifies package state.
-- `FIX002_icons.sh`: Repairs and refreshes icon themes and icon caches.
-- `FIX003_hwacceleration.sh`: Installs VA-API drivers and tooling (`vainfo`, `intel-media-va-driver-non-free`, `mesa-va-drivers`, `libva-drm2`, `libva-x11-2`) and idempotently sets environment variables in `/etc/environment`.
+- `CFG001_grub.sh`: Configures and optimizes GRUB settings.
+- `CFG002_fstab.sh`: Idempotently sets `noatime` mount options for `/` and `/home` in `/etc/fstab` and remounts active filesystems.
+- `CFG003_hwtuning.sh`: Enables `fstrim.timer` and configures `sysctl` parameters (such as `vm.swappiness = 10` in `/etc/sysctl.d/99-custom.conf`).
+- `CFG004_hwacceleration.sh`: Configures hardware acceleration tooling and environment settings.
+- `CFG005_services.sh`: Manages systemd services/units (e.g., disabling/masking unused services like CUPS).
+- `CFG006_apt.sh`: Configures APT settings (`/etc/apt/apt.conf.d/99custom`), modernizes legacy sources where present, and verifies package state.
+- `CFG007_icons.sh`: Configures and refreshes icon themes and caches.
 
-### Installation Modules
+### Installation Modules (`INS001`–`INS008`)
 
 - `INS001_tuxedo.sh`: Configures TUXEDO-specific packages and repositories.
-- `INS002_googlechrome.sh`: Configures Google Chrome's repository and installs the browser.
-- `INS003_devtools.sh`: Installs developer tools and build/language utilities.
-- `INS004_vscode.sh`: Configures Visual Studio Code and related tooling.
-- `INS005_systools.sh`: Installs core system and CLI utilities.
+- `INS002_googlechrome.sh`: Configures Google Chrome repository and installs Google Chrome.
+- `INS003_devtools.sh`: Installs development tools.
+- `INS004_vscode.sh`: Installs and configures Visual Studio Code.
+- `INS005_systools.sh`: Installs system utilities.
 - `INS006_officemedia.sh`: Installs office and media applications.
-- `INS007_codecs.sh`: Installs multimedia codecs (e.g., FFmpeg / GStreamer packages).
+- `INS007_codecs.sh`: Installs multimedia codecs.
 - `INS008_compression.sh`: Installs archive and compression utilities.
-
-## Usage
-
-Run scripts individually from the repository root after reviewing them:
-
-```sh
-./FIX001_apt.sh
-./FIX002_icons.sh
-./FIX003_hwacceleration.sh
