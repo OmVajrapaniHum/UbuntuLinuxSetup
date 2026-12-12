@@ -13,7 +13,7 @@ has_legacy_sources() {
 
 conf_file="/etc/apt/apt.conf.d/99custom"
 tmp_file="$(mktemp)"
-trap 'rm -v -f "$tmp_file"' EXIT
+trap 'rm -rvf "$tmp_file"' EXIT
 
 cat <<'EOF' >"$tmp_file"
 APT::Install-Recommends "false";

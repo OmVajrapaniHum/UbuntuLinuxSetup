@@ -2,16 +2,15 @@
 set -eu
 
 export DEBIAN_FRONTEND=noninteractive
+APT_OPTS="-o DPkg::Lock::Timeout=60 -o Debug::pkgAcquire::Verbose=true"
 
-# TRIM für SSD aktivieren, falls vorhanden
+sysctl_file="/etc/sysctl.d/99-custom.conf"
+tmp_file="$(mktemp)"
+trap 'rm -rvf "$tmp_file"' EXIT
+
 if systemctl list-unit-files fstrim.timer >/dev/null 2>&1; then
     sudo systemctl enable --now --verbose fstrim.timer
 fi
-
-# Konservative sysctl-Werte für 32 GiB RAM
-sysctl_file="/etc/sysctl.d/99-custom.conf"
-tmp_file="$(mktemp)"
-trap 'rm -f "$tmp_file"' EXIT
 
 cat <<'INNER_EOF' >"$tmp_file"
 vm.swappiness = 10

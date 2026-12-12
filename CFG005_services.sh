@@ -1,8 +1,9 @@
 #!/bin/sh
 set -eu
 
-# Nur Units eintragen, die auf diesem System nicht benötigt werden.
-# bluetooth.service bleibt aktiv.
+export DEBIAN_FRONTEND=noninteractive
+APT_OPTS="-o DPkg::Lock::Timeout=60 -o Debug::pkgAcquire::Verbose=true"
+
 disable_units="
 cups.service
 cups-browsed.service
@@ -12,6 +13,6 @@ cups-browsed.path
 
 for unit in $disable_units; do
     if systemctl list-unit-files "$unit" >/dev/null 2>&1; then
-        sudo systemctl disable --now "$unit" || true
+        sudo systemctl disable --now --verbose "$unit" || true
     fi
 done
